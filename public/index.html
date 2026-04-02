@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), transparent 30%),
+        radial-gradient(circle at top right, rgba(139, 92, 246, 0.12), transparent 32%),
+        linear-gradient(160deg, #020617 0%, #081120 38%, #111827 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .glass {
+      backdrop-filter: blur(18px);
+      background: rgba(15, 23, 42, 0.62);
+    }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ambient-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.28), transparent 78%);
+    }
+    .bg-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.28;
+      animation: drift 18s ease-in-out infinite;
+      will-change: transform;
+    }
+    .bg-orb.one {
+      top: 8%;
+      left: -8%;
+      width: 26rem;
+      height: 26rem;
+      background: rgba(59, 130, 246, 0.22);
+    }
+    .bg-orb.two {
+      top: 18%;
+      right: -6%;
+      width: 22rem;
+      height: 22rem;
+      background: rgba(139, 92, 246, 0.18);
+      animation-delay: -6s;
+    }
+    .bg-orb.three {
+      bottom: -8%;
+      left: 32%;
+      width: 24rem;
+      height: 24rem;
+      background: rgba(56, 189, 248, 0.12);
+      animation-delay: -11s;
+    }
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -18px, 0) scale(1.04); }
+    }
+  </style>
+</head>
+<body class="text-white">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="bg-orb one"></div>
+    <div class="bg-orb two"></div>
+    <div class="bg-orb three"></div>
+  </div>
+
+  <div id="config-warning" class="hidden border-b border-amber-300/30 bg-amber-300/10 px-6 py-4 text-center text-sm text-amber-100">
+    Firebase is still using placeholder config values in `firebase.js`. Add your real Firebase web config before deployment.
+  </div>
+
+  <header class="sticky top-0 z-20 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <div>
+        <p id="site-badge" class="text-xs uppercase tracking-[0.45em] text-amber-200/80"></p>
+        <h1 id="site-title" class="text-2xl font-semibold text-white">Team Hub</h1>
+      </div>
+      <div id="admin-cta"></div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-10">
+    <section data-animate="hero" class="glass overflow-hidden rounded-[32px] border border-white/10 p-8 shadow-2xl shadow-slate-950/20 md:p-12">
+      <div class="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+        <div>
+          <p id="hero-eyebrow" class="text-sm uppercase tracking-[0.45em] text-amber-200/70">Creative Team Workspace</p>
+          <h2 id="hero-title" class="mt-4 max-w-3xl text-4xl font-semibold leading-tight text-white md:text-6xl">A live team workspace built for collaboration, projects, and research.</h2>
+          <p id="hero-description" class="mt-6 max-w-2xl text-base leading-7 text-slate-300 md:text-lg">
+            Browse the team directory, explore published projects, download research assets, and connect with the team from one place.
+          </p>
+        </div>
+        <div class="grid gap-4 rounded-[28px] border border-white/10 bg-white/5 p-6">
+          <div>
+            <p id="hero-stat-label" class="text-sm text-slate-400">Live Sections</p>
+            <p id="hero-stat-value" class="mt-2 text-3xl font-semibold text-white">4 modules</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-sm text-slate-200">
+            <div class="rounded-2xl bg-slate-950/50 p-4">Team</div>
+            <div class="rounded-2xl bg-slate-950/50 p-4">Projects</div>
+            <div class="rounded-2xl bg-slate-950/50 p-4">Research</div>
+            <div class="rounded-2xl bg-slate-950/50 p-4">Contact</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="mb-6">
+        <p id="team-eyebrow" class="text-sm uppercase tracking-[0.4em] text-amber-200/70">Team</p>
+        <h2 id="team-title" class="mt-2 text-3xl font-semibold text-white">Meet the Team</h2>
+      </div>
+      <div id="team-container" class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"></div>
+    </section>
+
+    <section class="reveal">
+      <div class="mb-6">
+        <p id="projects-eyebrow" class="text-sm uppercase tracking-[0.4em] text-amber-200/70">Projects</p>
+        <h2 id="projects-title" class="mt-2 text-3xl font-semibold text-white">Published work with downloadable files</h2>
+      </div>
+      <div id="projects-container" class="grid grid-cols-1 gap-6 lg:grid-cols-2"></div>
+    </section>
+
+    <section class="reveal">
+      <div class="mb-6">
+        <p id="research-eyebrow" class="text-sm uppercase tracking-[0.4em] text-teal-200/70">Research</p>
+        <h2 id="research-title" class="mt-2 text-3xl font-semibold text-white">Research papers and PDFs</h2>
+      </div>
+      <div id="research-container" class="grid grid-cols-1 gap-6 lg:grid-cols-2"></div>
+    </section>
+
+    <section class="reveal grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="glass rounded-[32px] border border-white/10 p-8">
+        <p id="contact-eyebrow" class="text-sm uppercase tracking-[0.4em] text-amber-200/70">Contact</p>
+        <h2 id="contact-title" class="mt-2 text-3xl font-semibold text-white">Send a message</h2>
+        <p id="contact-description" class="mt-4 text-sm leading-7 text-slate-300">
+          Every message is stored in Firestore so the admin dashboard can review it instantly.
+        </p>
+      </div>
+      <form id="contact-form" class="glass rounded-[32px] border border-white/10 p-8">
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="mb-2 block text-sm text-slate-300">Name</label>
+            <input name="name" required class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none transition focus:border-amber-300/60" placeholder="Your name">
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-slate-300">Email</label>
+            <input name="email" type="email" required class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none transition focus:border-amber-300/60" placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="mt-4">
+          <label class="mb-2 block text-sm text-slate-300">Subject</label>
+          <input name="subject" class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none transition focus:border-amber-300/60" placeholder="How can we help?">
+        </div>
+        <div class="mt-4">
+          <label class="mb-2 block text-sm text-slate-300">Message</label>
+          <textarea name="message" required rows="5" class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none transition focus:border-amber-300/60" placeholder="Write your message here"></textarea>
+        </div>
+        <div class="mt-6 flex items-center justify-between gap-4">
+          <button id="contact-button" type="submit" class="rounded-full bg-amber-300 px-5 py-3 font-semibold text-slate-950 transition hover:bg-amber-200">Save Message</button>
+          <p id="contact-status" class="text-sm text-slate-300"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="firebase.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 30%),
+        radial-gradient(circle at top right, rgba(139, 92, 246, 0.12), transparent 30%),
+        linear-gradient(160deg, #020617 0%, #081120 40%, #111827 100%);
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .glass {
+      backdrop-filter: blur(18px);
+      background: rgba(15, 23, 42, 0.68);
+    }
+  </style>
+</head>
+<body class="text-white">
+  <main class="mx-auto max-w-4xl px-6 py-8">
+    <section class="glass rounded-[32px] border border-white/10 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-sm uppercase tracking-[0.35em] text-amber-200/70">Member Access</p>
+          <h1 id="member-welcome" class="mt-2 text-3xl font-semibold">Edit Your Profile</h1>
+        </div>
+        <div class="flex gap-3">
+          <a href="index.html" class="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10">Public Site</a>
+          <button id="logout-btn" class="rounded-full bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-400">Logout</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass mt-8 rounded-[32px] border border-white/10 p-6">
+      <form id="member-profile-form" class="space-y-4">
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="mb-2 block text-sm text-slate-300">Name</label>
+            <input name="name" required class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-slate-300">Email</label>
+            <input name="email" type="email" readonly class="w-full rounded-2xl border border-white/10 bg-slate-900/60 px-4 py-3 text-slate-400 outline-none">
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-slate-300">Role</label>
+            <input name="role" required class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+          </div>
+          <div>
+            <label class="mb-2 block text-sm text-slate-300">Mobile</label>
+            <input name="mobile" class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+          </div>
+        </div>
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Bio</label>
+          <textarea name="bio" rows="4" class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50"></textarea>
+        </div>
+        <div>
+          <label class="mb-2 block text-sm text-slate-300">Photo Upload</label>
+          <input name="photo" type="file" accept="image/*" class="w-full rounded-2xl border border-dashed border-white/20 bg-slate-950/40 px-4 py-3 text-sm text-slate-300">
+          <p data-file-helper class="mt-2 text-xs text-slate-400"></p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <input name="whatsapp" placeholder="WhatsApp URL" class="rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+          <input name="facebook" placeholder="Facebook URL" class="rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+          <input name="linkedin" placeholder="LinkedIn URL" class="rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+          <input name="github" placeholder="GitHub URL" class="rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+        </div>
+        <input name="twitter" placeholder="Twitter URL" class="w-full rounded-2xl border border-white/10 bg-slate-950/50 px-4 py-3 text-white outline-none focus:border-amber-300/50">
+        <div class="flex items-center justify-between gap-4">
+          <button type="submit" class="rounded-full bg-amber-300 px-5 py-3 font-semibold text-slate-950 transition hover:bg-amber-200">Save Profile</button>
+          <p id="member-form-status" class="text-sm text-slate-300"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="firebase.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
